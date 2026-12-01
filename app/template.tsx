@@ -1,0 +1,20 @@
+"use client";
+
+import { motion } from "framer-motion";
+
+/**
+ * Cinematic route transition — a soft fade/rise applied on every navigation
+ * (e.g. Home ↔ project case-study pages). Opacity-only so it never affects
+ * the fixed persistent-avatar layer's positioning.
+ */
+export default function Template({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
