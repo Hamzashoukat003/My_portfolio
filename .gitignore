@@ -27,5 +27,3 @@ yarn-error.log*
 
 # source media not needed in repo (optional)
 *.mp4
-# ...but the hero animation MUST ship with the site
-!public/videos/hero.mp4

@@ -21,13 +21,13 @@ export default function Preloader() {
       setProgress(current);
     };
 
-    // Track the hero poster (the first hero image actually shown).
+    // Track the hero scene image (the first hero image actually shown).
     const img = new Image();
     let imgLoaded = false;
     img.onload = img.onerror = () => {
       imgLoaded = true;
     };
-    img.src = portfolio.hero.poster;
+    img.src = portfolio.hero.image;
 
     // Track fonts.
     let fontsReady = false;

@@ -79,9 +79,8 @@ export const portfolio = {
     tagline: "Building scalable backends and the systems that power them.",
     description:
       "I'm a Software Engineer specializing in C#, .NET, and backend development, with 4+ years of experience building scalable applications, enterprise solutions, and RESTful APIs.",
-    // Google Flow animated scene (terracotta room, desk, monitors, character).
-    video: "/videos/hero.mp4",
-    poster: "/images/hero-poster.jpg",
+    // Static scene image (terracotta room, desk, monitors, character).
+    image: "/images/hero-poster.jpg",
   },
 
   /* ---- Assets ---- */
@@ -142,15 +141,6 @@ export const portfolio = {
       tech: ["React Native", ".NET", "SQL Server", "GPS", "Google Maps API", "QR Code"],
       caseStudy: true,
       featured: true,
-    },
-    {
-      slug: "byb-erp",
-      name: "BYB Business Management Platform",
-      category: "ERP / Enterprise Software",
-      description:
-        "Contributed to a business management ERP platform covering inventory, sales, purchases and financial management, including database architecture and role-based access control.",
-      tech: ["C#", "WinForms", "DevExpress", "SQL Server"],
-      caseStudy: true,
     },
     {
       slug: "vooconnect",

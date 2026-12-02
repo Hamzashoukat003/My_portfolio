@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Volume2, VolumeX, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { portfolio } from "@/config/portfolio.config";
 import { scrollToId } from "@/lib/scroll";
 
@@ -16,133 +16,14 @@ const T = {
   accent: "#F4D6B8",
 };
 
-const INTRO_AUDIO = "/audio/intro.m4a";
-
 const ease = [0.16, 1, 0.3, 1] as const;
 const up = {
   hidden: { opacity: 0, y: 22 },
   show: (d = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.9, ease, delay: d } }),
 };
 
-type IntroState = "idle" | "playing" | "done";
-
 export default function Hero() {
   const h = portfolio.hero;
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const lock = useRef(false); // prevents re-starting the intro
-  const autoAttempted = useRef(false); // audible autoplay is attempted at most once
-  const consumed = useRef(false); // played/stopped already — resets on each page load
-  const gestureCleanup = useRef<null | (() => void)>(null); // first-gesture starter (only while Home is on screen)
-  const [intro, setIntro] = useState<IntroState>("idle");
-
-  // In-memory (per page load): the intro won't replay on scroll-back within a
-  // visit, but a fresh reload lets it play again.
-  const alreadyPlayed = () => consumed.current;
-
-  // Intro is consumed: stop the voice-over, don't replay (until next reload).
-  const markDone = useCallback(() => {
-    consumed.current = true;
-    lock.current = true;
-    const a = audioRef.current;
-    if (a) { a.pause(); a.muted = true; }
-    setIntro("done");
-  }, []);
-
-  // Start the one-shot voice-over, synced to the video from the top.
-  const startIntro = useCallback(() => {
-    if (lock.current || alreadyPlayed()) {
-      if (alreadyPlayed()) { lock.current = true; setIntro("done"); }
-      return;
-    }
-    const a = audioRef.current;
-    const v = videoRef.current;
-    if (!a) return;
-    lock.current = true;
-    try { a.currentTime = 0; } catch {}
-    if (v) { try { v.currentTime = 0; } catch {} v.play().catch(() => {}); }
-    a.muted = false;
-    a.volume = 1;
-    a.play()
-      .then(() => setIntro("playing"))
-      .catch(() => { lock.current = false; setIntro("idle"); }); // autoplay blocked → offer a button
-  }, []);
-
-  // Arm a one-time "start on first interaction" — but ONLY while Home is on
-  // screen. Browsers block silent-page autoplay-with-sound, so this lets the
-  // intro start on the visitor's first gesture on the home page (a click in
-  // another section never has this armed, so it won't trigger there).
-  const armGesture = useCallback(() => {
-    // NOTE: do not bail on lock here — the autoplay attempt sets lock synchronously,
-    // and if it's blocked we still need this gesture starter armed.
-    if (gestureCleanup.current || alreadyPlayed()) return;
-    const onGesture = () => {
-      if (!lock.current && !alreadyPlayed()) startIntro();
-      gestureCleanup.current?.();
-    };
-    const cleanup = () => {
-      window.removeEventListener("pointerdown", onGesture);
-      window.removeEventListener("keydown", onGesture);
-      gestureCleanup.current = null;
-    };
-    gestureCleanup.current = cleanup;
-    window.addEventListener("pointerdown", onGesture, { once: true });
-    window.addEventListener("keydown", onGesture, { once: true });
-  }, [startIntro]);
-
-  // Stop the voice-over when the tab becomes hidden (never resumes on its own).
-  useEffect(() => {
-    const onHidden = () => {
-      if (document.hidden) {
-        const a = audioRef.current;
-        if (a && !a.paused && !a.muted) markDone();
-      }
-    };
-    document.addEventListener("visibilitychange", onHidden);
-    return () => document.removeEventListener("visibilitychange", onHidden);
-  }, [markDone]);
-
-  // Voice-over finished naturally → consumed.
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const onEnded = () => markDone();
-    a.addEventListener("ended", onEnded);
-    return () => a.removeEventListener("ended", onEnded);
-  }, [markDone]);
-
-  // The voice-over is tied to the Home section:
-  //  - attempt audible autoplay once, only while Home is on screen
-  //  - the moment Home leaves the viewport, pause + mute + consume (no replay)
-  useEffect(() => {
-    const el = document.getElementById("home");
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const e = entries[0];
-        if (!e) return;
-        if (e.intersectionRatio >= 0.5) {
-          if (!lock.current && !alreadyPlayed()) {
-            if (!autoAttempted.current) {
-              autoAttempted.current = true;
-              startIntro(); // try audible autoplay (works where the browser allows it)
-            }
-            armGesture(); // otherwise the first gesture on Home starts it
-          }
-        } else if (e.intersectionRatio < 0.4) {
-          gestureCleanup.current?.(); // leaving Home disarms the starter
-          const a = audioRef.current;
-          if (a && !a.paused && !a.muted) markDone();
-        }
-      },
-      { threshold: [0, 0.4, 0.5, 1] }
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      gestureCleanup.current?.();
-    };
-  }, [markDone, startIntro, armGesture]);
 
   return (
     <section
@@ -150,7 +31,7 @@ export default function Hero() {
       className="relative flex min-h-[100svh] items-start overflow-hidden"
       style={{ backgroundColor: T.base }}
     >
-      {/* warm lighting on the terracotta backdrop (matches the video's room) */}
+      {/* warm lighting on the terracotta backdrop (matches the scene's room) */}
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden="true"
@@ -160,28 +41,23 @@ export default function Hero() {
         }}
       />
 
-      {/* separate one-shot voice-over (background video stays muted) */}
-      <audio ref={audioRef} src={INTRO_AUDIO} preload="auto" />
-
-      {/* ---------- FLOW VIDEO: contained panel on the right (boxed hero).
-           object-contain shows the full 16:9 scene, so the head is never cropped. */}
+      {/* ---------- SCENE IMAGE: contained panel on the right.
+           object-contain shows the full scene, so the head is never cropped. */}
       <div
         className="pointer-events-none absolute bottom-0 right-0 z-10 w-full origin-bottom-right sm:w-[62%] md:w-[50%] md:scale-[0.97] lg:w-[48%]"
         style={{ maxHeight: "82svh" }}
         aria-hidden="true"
       >
-        <video
-          ref={videoRef}
-          className="aspect-video h-auto w-full object-contain"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster={h.poster}
-        >
-          <source src={h.video} type="video/mp4" />
-        </video>
+        <div className="relative aspect-video w-full">
+          <Image
+            src={h.image}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-contain"
+          />
+        </div>
         {/* feather the left edge into the terracotta backdrop */}
         <div
           className="absolute inset-y-0 left-0 hidden w-[16%] md:block"
@@ -240,22 +116,6 @@ export default function Hero() {
           </motion.div>
         </div>
       </div>
-
-      {/* Intro audio control — only while idle (blocked) or playing; hidden once done */}
-      {intro !== "done" && (
-        <button
-          onClick={() => (intro === "playing" ? markDone() : startIntro())}
-          data-cursor="hover"
-          aria-label={intro === "playing" ? "Stop introduction" : "Play introduction"}
-          className="absolute bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full border px-4 py-2 font-body text-xs backdrop-blur transition-colors duration-300"
-          style={{ borderColor: "rgba(252,239,230,0.4)", color: T.cream, backgroundColor: "rgba(40,16,9,0.4)" }}
-        >
-          {intro === "playing" ? <Volume2 size={15} /> : intro === "idle" ? <Play size={14} /> : <VolumeX size={15} />}
-          <span className="hidden sm:inline">
-            {intro === "playing" ? "Playing intro" : "Play introduction"}
-          </span>
-        </button>
-      )}
     </section>
   );
 }

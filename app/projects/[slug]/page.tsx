@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { portfolio } from "@/config/portfolio.config";
 import GeneraliArchitecture from "@/components/illustrations/GeneraliArchitecture";
 import SuthraFieldOps from "@/components/illustrations/SuthraFieldOps";
-import BybErp from "@/components/illustrations/BybErp";
 import VooConnect from "@/components/illustrations/VooConnect";
 import AnsNetwork from "@/components/illustrations/AnsNetwork";
 import RiderApp from "@/components/illustrations/RiderApp";
@@ -15,7 +14,6 @@ import BehaviorML from "@/components/illustrations/BehaviorML";
 const ILLUS: Record<string, ComponentType> = {
   "generali-catmap": GeneraliArchitecture,
   "bill-recovery-system": SuthraFieldOps,
-  "byb-erp": BybErp,
   "vooconnect": VooConnect,
   "ans-network-services": AnsNetwork,
   "ride-safr": RiderApp,

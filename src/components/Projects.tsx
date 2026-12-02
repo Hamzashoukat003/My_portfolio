@@ -7,7 +7,6 @@ import { portfolio, type Project } from "@/config/portfolio.config";
 import Reveal from "./Reveal";
 import GeneraliArchitecture from "./illustrations/GeneraliArchitecture";
 import SuthraFieldOps from "./illustrations/SuthraFieldOps";
-import BybErp from "./illustrations/BybErp";
 import VooConnect from "./illustrations/VooConnect";
 import AnsNetwork from "./illustrations/AnsNetwork";
 import RiderApp from "./illustrations/RiderApp";
@@ -25,7 +24,6 @@ const K = {
 export const ILLUS: Record<string, ComponentType> = {
   "generali-catmap": GeneraliArchitecture,
   "bill-recovery-system": SuthraFieldOps,
-  "byb-erp": BybErp,
   "vooconnect": VooConnect,
   "ans-network-services": AnsNetwork,
   "ride-safr": RiderApp,
